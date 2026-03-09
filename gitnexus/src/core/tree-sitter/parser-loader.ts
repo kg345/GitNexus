@@ -8,15 +8,21 @@ import CPP from 'tree-sitter-cpp';
 import CSharp from 'tree-sitter-c-sharp';
 import Go from 'tree-sitter-go';
 import Rust from 'tree-sitter-rust';
-import Kotlin from 'tree-sitter-kotlin';
 import PHP from 'tree-sitter-php';
 import { createRequire } from 'node:module';
 import { SupportedLanguages } from '../../config/supported-languages.js';
 
-// tree-sitter-swift is an optionalDependency — may not be installed
+// Some grammars lack prebuilts for newer Node ABIs — load them optionally
 const _require = createRequire(import.meta.url);
 let Swift: any = null;
 try { Swift = _require('tree-sitter-swift'); } catch {}
+
+let Kotlin: any = null;
+try { Kotlin = _require('tree-sitter-kotlin'); } catch {}
+
+// tree-sitter-sfapex provides Apex/Salesforce grammar
+let SFApex: any = null;
+try { SFApex = _require('tree-sitter-sfapex'); } catch {}
 
 let parser: Parser | null = null;
 
@@ -31,9 +37,10 @@ const languageMap: Record<string, any> = {
   [SupportedLanguages.CSharp]: CSharp,
   [SupportedLanguages.Go]: Go,
   [SupportedLanguages.Rust]: Rust,
-  [SupportedLanguages.Kotlin]: Kotlin,
   [SupportedLanguages.PHP]: PHP.php_only,
+  ...(Kotlin ? { [SupportedLanguages.Kotlin]: Kotlin } : {}),
   ...(Swift ? { [SupportedLanguages.Swift]: Swift } : {}),
+  ...(SFApex ? { [SupportedLanguages.Apex]: SFApex.apex } : {}),
 };
 
 export const isLanguageAvailable = (language: SupportedLanguages): boolean =>

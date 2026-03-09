@@ -529,6 +529,58 @@ export const SWIFT_QUERIES = `
   (inheritance_specifier inherits_from: (user_type (type_identifier) @heritage.extends))) @heritage
 `;
 
+// Apex queries - works with tree-sitter-sfapex
+// Note: Apex has no import statements — all classes are globally visible within an org
+export const APEX_QUERIES = `
+; ── Definitions ──────────────────────────────────────────────────────────────
+(class_declaration
+  name: (identifier) @name) @definition.class
+
+(interface_declaration
+  name: (identifier) @name) @definition.interface
+
+(enum_declaration
+  name: (identifier) @name) @definition.enum
+
+(method_declaration
+  name: (identifier) @name) @definition.method
+
+(constructor_declaration
+  name: (identifier) @name) @definition.constructor
+
+; Triggers are a top-level Salesforce construct (.trigger files)
+(trigger_declaration
+  name: (identifier) @name) @definition.trigger
+
+; ── Calls ─────────────────────────────────────────────────────────────────────
+(method_invocation
+  name: (identifier) @call.name) @call
+
+(method_invocation
+  object: (_)
+  name: (identifier) @call.name) @call
+
+; ── Heritage ──────────────────────────────────────────────────────────────────
+; class Foo extends Bar
+(class_declaration
+  name: (identifier) @heritage.class
+  (superclass (type_identifier) @heritage.extends)) @heritage
+
+; class Foo implements Bar, Baz
+(class_declaration
+  name: (identifier) @heritage.class
+  (interfaces
+    (type_list
+      (type_identifier) @heritage.implements))) @heritage.impl
+
+; interface IFoo extends IBar
+(interface_declaration
+  name: (identifier) @heritage.class
+  (extends_interfaces
+    (type_list
+      (type_identifier) @heritage.extends))) @heritage
+`;
+
 export const LANGUAGE_QUERIES: Record<SupportedLanguages, string> = {
   [SupportedLanguages.TypeScript]: TYPESCRIPT_QUERIES,
   [SupportedLanguages.JavaScript]: JAVASCRIPT_QUERIES,
@@ -542,5 +594,6 @@ export const LANGUAGE_QUERIES: Record<SupportedLanguages, string> = {
   [SupportedLanguages.PHP]: PHP_QUERIES,
   [SupportedLanguages.Kotlin]: KOTLIN_QUERIES,
   [SupportedLanguages.Swift]: SWIFT_QUERIES,
+  [SupportedLanguages.Apex]: APEX_QUERIES,
 };
  

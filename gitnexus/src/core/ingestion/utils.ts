@@ -57,6 +57,10 @@ export const getLanguageFromFilename = (filename: string): SupportedLanguages | 
     return SupportedLanguages.PHP;
   }
   if (filename.endsWith('.swift')) return SupportedLanguages.Swift;
+  // Apex / Salesforce
+  if (filename.endsWith('.cls') || filename.endsWith('.trigger') || filename.endsWith('.apex')) {
+    return SupportedLanguages.Apex;
+  }
   return null;
 };
 
